@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Registro de Calificaciones{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <div>
+      <h1>Registro de Calificaciones</h1>
+      <p class="subtitle">Selecciona grado, grupo, materia y periodo para ingresar o editar notas.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <form method="get" class="grid-filters">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="sel_grado">Grado</label>
+        <select id="sel_grado" name="grado" class="form-control" onchange="this.form.submit()">
+          <option value="1" {% if grado == "1" %}selected{% endif %}>Grado 1</option>
+          <option value="2" {% if grado == "2" %}selected{% endif %}>Grado 2</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="sel_grupo">Grupo</label>
+        <select id="sel_grupo" name="grupo" class="form-control" onchange="this.form.submit()">
+          <option value="A" {% if grupo == "A" %}selected{% endif %}>Grupo A</option>
+          <option value="B" {% if grupo == "B" %}selected{% endif %}>Grupo B</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="sel_materia">Materia</label>
+        <select id="sel_materia" name="materia" class="form-control" onchange="this.form.submit()">
+          {% for m in materias %}
+            <option value="{{ m.id }}" {% if m.id|stringformat:"s" == materia_id %}selected{% endif %}>{{ m.nombre }}</option>
+          {% empty %}
+            <option value="">Sin materias en este grado</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="sel_periodo">Periodo académico</label>
+        <select id="sel_periodo" name="periodo" class="form-control" onchange="this.form.submit()">
+          <option value="1" {% if periodo == "1" %}selected{% endif %}>Periodo 1</option>
+          <option value="2" {% if periodo == "2" %}selected{% endif %}>Periodo 2</option>
+        </select>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Planilla de calificaciones</h2>
+      <span class="badge badge-success">Promedio automático activo</span>
+    </div>
+
+    <form method="post" action="">
+      {% csrf_token %}
+      <input type="hidden" name="materia" value="{{ materia_id }}">
+      <input type="hidden" name="periodo" value="{{ periodo }}">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Estudiante</th>
+              <th>Concepto / Descripción</th>
+              <th>Nota</th>
+              <th>Promedio materia</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fila in filas %}
+              <tr>
+                <td>{{ fila.estudiante.nombres }} {{ fila.estudiante.apellidos }}</td>
+                <td>
+                  <input type="text" name="concepto_{{ fila.estudiante.id }}" class="form-control" placeholder="Ej. Taller 1" value="{{ fila.concepto }}">
+                </td>
+                <td>
+                  <input type="number" step="0.1" min="0" max="5" name="nota_{{ fila.estudiante.id }}" class="form-control" value="{{ fila.nota }}" style="max-width: 100px;">
+                </td>
+                <td><strong>{% if fila.nota != "" %}{{ fila.nota }}{% else %}-{% endif %}</strong></td>
+                <td>
+                  {% if fila.aprobado is True %}
+                    <span class="badge badge-success">Aprobado</span>
+                  {% elif fila.aprobado is False %}
+                    <span class="badge badge-danger">Reprobado</span>
+                  {% else %}
+                    <span class="badge">Sin nota</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5">No hay estudiantes registrados en este grado y grupo.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="submit" class="btn btn-primary">Guardar calificaciones</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

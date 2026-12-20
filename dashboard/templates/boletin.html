@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Boletín Digital{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <div>
+      <h1>Boletín Digital del Estudiante</h1>
+      <p class="subtitle">Consulta por periodo y descarga en formato PDF.</p>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-primary" onclick="window.print()">Descargar PDF</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <form method="get" class="grid-filters" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="bol_estudiante">Estudiante</label>
+        <select id="bol_estudiante" name="estudiante" class="form-control">
+          {% for est in estudiantes %}
+            <option value="{{ est.id }}" {% if est.id|stringformat:"s" == estudiante_id %}selected{% endif %}>
+              {{ est.nombres }} {{ est.apellidos }}
+            </option>
+          {% empty %}
+            <option value="">Sin estudiantes registrados</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="bol_periodo">Periodo académico</label>
+        <select id="bol_periodo" name="periodo" class="form-control">
+          <option value="1" {% if periodo == "1" %}selected{% endif %}>Periodo 1</option>
+          <option value="2" {% if periodo == "2" %}selected{% endif %}>Periodo 2</option>
+        </select>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-secondary w-full">Consultar boletín</button>
+      </div>
+    </form>
+  </section>
+
+  {% if estudiante %}
+    <section class="bulletin-sheet">
+      <div class="bulletin-header">
+        <div>
+          <h2>Boletín de Calificaciones</h2>
+          <p class="subtitle">Periodo Académico {{ periodo }} · Año lectivo vigente</p>
+        </div>
+        <div>
+          {% if promedio_general %}
+            <span class="badge {% if aprobado_general %}badge-success{% else %}badge-danger{% endif %}">
+              Promedio General: {{ promedio_general }}
+            </span>
+          {% else %}
+            <span class="badge">Sin promedio</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="student-meta">
+        <div><strong>Estudiante:</strong> {{ estudiante.nombres }} {{ estudiante.apellidos }}</div>
+        <div><strong>Identificación:</strong> {{ estudiante.identificacion }}</div>
+        <div><strong>Grado y Grupo:</strong> Grado {{ estudiante.grado }} - Grupo {{ estudiante.grupo }}</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Materia</th>
+              <th>Notas del periodo</th>
+              <th>Promedio</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fila in filas_boletin %}
+              <tr>
+                <td>{{ fila.materia }}</td>
+                <td>{{ fila.notas_texto }}</td>
+                <td><strong>{{ fila.promedio }}</strong></td>
+                <td>
+                  {% if fila.aprobado is True %}
+                    <span class="badge badge-success">Aprobado</span>
+                  {% elif fila.aprobado is False %}
+                    <span class="badge badge-danger">Reprobado</span>
+                  {% else %}
+                    <span class="badge">Sin nota</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4">No hay materias registradas para este grado.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="obs-box">
+        <strong>Observaciones académicas:</strong> {{ observacion }}
+      </div>
+    </section>
+  {% else %}
+    <section class="card">
+      <p>No hay estudiantes disponibles para generar el boletín.</p>
+    </section>
+  {% endif %}
+{% endblock %}

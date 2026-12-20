@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Análisis Académico y Estadísticas{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <div>
+      <h1>Análisis Académico y Estadísticas Generales</h1>
+      <p class="subtitle">Comparativa entre grados, materias con menor rendimiento y ranking de promedios.</p>
+    </div>
+  </header>
+
+  <section class="grid-2">
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Comparativa de promedios entre grados</h2>
+      </div>
+      <div class="bar-row">
+        <div class="bar-header">
+          <span>Grado 1</span>
+          <strong>{{ grado1_prom }}</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" data-width="{{ grado1_ancho }}"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-header">
+          <span>Grado 2</span>
+          <strong>{{ grado2_prom }}</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill secondary" data-width="{{ grado2_ancho }}"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Aprobación vs. Reprobación</h2>
+      </div>
+      <div class="bar-row">
+        <div class="bar-header">
+          <span>Aprobados</span>
+          <strong>{{ aprob_pct }}%</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" data-width="{{ aprob_pct }}"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-header">
+          <span>Reprobados / Acompañamiento</span>
+          <strong>{{ reprob_pct }}%</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill secondary" data-width="{{ reprob_pct }}"></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="grid-2">
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Ranking de mejores promedios</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Puesto</th>
+              <th>Estudiante</th>
+              <th>Grado</th>
+              <th>Promedio</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for est in ranking %}
+              <tr>
+                <td>{{ forloop.counter }}°</td>
+                <td>{{ est.nombres }} {{ est.apellidos }}</td>
+                <td>Grado {{ est.grado }}</td>
+                <td><strong>{{ est.promedio|floatformat:2 }}</strong></td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4">Sin calificaciones registradas.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Materias con menor rendimiento</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Materia</th>
+              <th>Grado</th>
+              <th>Promedio</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for mat in materias_bajas %}
+              <tr>
+                <td>{{ mat.nombre }}</td>
+                <td>Grado {{ mat.grado }}</td>
+                <td>
+                  <span class="badge {% if mat.promedio < 3.0 %}badge-danger{% else %}badge-warning{% endif %}">
+                    {{ mat.promedio|floatformat:2 }}
+                  </span>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="3">Sin calificaciones registradas.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    document.querySelectorAll('.bar-fill[data-width]').forEach(function (el) {
+      el.style.width = el.dataset.width + '%';
+    });
+  </script>
+{% endblock %}

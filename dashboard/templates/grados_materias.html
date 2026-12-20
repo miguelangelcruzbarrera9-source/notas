@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Grados y Materias{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <div>
+      <h1>Grados y Asignaturas</h1>
+      <p class="subtitle">Administración de los dos grados académicos y asignación de materias.</p>
+    </div>
+  </header>
+
+  <section class="grid-2">
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Registrar o editar materia</h2>
+      </div>
+      <form method="post" action="{% url 'grados_materias' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="nombre_materia">Nombre de la materia</label>
+          <input id="nombre_materia" name="nombre" type="text" class="form-control" placeholder="Ej. Matemáticas" required>
+        </div>
+        <div class="form-group">
+          <label for="grado_materia">Grado asignado</label>
+          <select id="grado_materia" name="grado" class="form-control">
+            <option value="1">Grado 1</option>
+            <option value="2">Grado 2</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar materia</button>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Materias por grado</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Materia</th>
+              <th>Grado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+  {% for materia in materias %}
+  <tr>
+    <td>{{ materia.nombre }}</td>
+    <td>Grado {{ materia.grado }}</td>
+    <td><a href="#" class="btn btn-secondary btn-sm">Modificar</a></td>
+  </tr>
+  {% empty %}
+  <tr>
+    <td colspan="3">No hay materias registradas.</td>
+  </tr>
+  {% endfor %}
+</tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+{% endblock %}

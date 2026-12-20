@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Gestión Académica{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'estilos/style.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="{% url 'dashboard' %}" class="sidebar-brand">Gestión Académica</a>
+        <ul class="nav-list">
+          <li><a href="{% url 'dashboard' %}" class="nav-link active">Dashboard principal</a></li>
+          <li><a href="{% url 'estudiantes' %}" class="nav-link">Estudiantes</a></li>
+          <li><a href="{% url 'grados_materias' %}" class="nav-link">Grados y materias</a></li>
+          <li><a href="{% url 'calificaciones' %}" class="nav-link">Calificaciones</a></li>
+          <li><a href="{% url 'analisis' %}" class="nav-link">Análisis y estadísticas</a></li>
+          <li><a href="{% url 'boletin' %}" class="nav-link">Boletín digital</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="teacher-box" style="margin-bottom: 10px;">
+          <strong>Rol: Docente</strong>
+          <span>Sesión activa</span>
+        </div>
+        <form method="post" action="#">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary w-full btn-sm">Cerrar sesión</button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  <script src="{% static 'funciones/script.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Módulo de Estudiantes{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <div>
+      <h1>Gestión de Estudiantes</h1>
+      <p class="subtitle">Consulta, filtra, registra y actualiza la información de tus estudiantes.</p>
+    </div>
+  </header>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="card" style="margin-bottom: 14px;">
+        <strong>{{ message }}</strong>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Buscar y filtrar</h2>
+    </div>
+    <form method="get" class="grid-filters">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="buscar">Nombre o identificación</label>
+        <input id="buscar" name="q" type="text" class="form-control" value="{{ q|default:'' }}" placeholder="Buscar estudiante...">
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="grado_filtro">Grado</label>
+        <select id="grado_filtro" name="grado" class="form-control">
+          <option value="" {% if not grado_filtro %}selected{% endif %}>Todos los grados</option>
+          <option value="1" {% if grado_filtro == "1" %}selected{% endif %}>Grado 1</option>
+          <option value="2" {% if grado_filtro == "2" %}selected{% endif %}>Grado 2</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="grupo_filtro">Grupo</label>
+        <select id="grupo_filtro" name="grupo" class="form-control">
+          <option value="" {% if not grupo_filtro %}selected{% endif %}>Todos los grupos</option>
+          <option value="A" {% if grupo_filtro == "A" %}selected{% endif %}>Grupo A</option>
+          <option value="B" {% if grupo_filtro == "B" %}selected{% endif %}>Grupo B</option>
+        </select>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary w-full">Aplicar filtro</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="grid-2">
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          {% if estudiante_editar %}Editar estudiante{% else %}Registrar o actualizar estudiante{% endif %}
+        </h2>
+      </div>
+
+      <form method="post" action="{% if estudiante_editar %}{% url 'editar_estudiante' estudiante_editar.id %}{% else %}{% url 'estudiantes' %}{% endif %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="nombres">Nombres</label>
+          <input id="nombres" name="nombres" type="text" class="form-control" value="{{ estudiante_editar.nombres|default:'' }}" required>
+        </div>
+        <div class="form-group">
+          <label for="apellidos">Apellidos</label>
+          <input id="apellidos" name="apellidos" type="text" class="form-control" value="{{ estudiante_editar.apellidos|default:'' }}" required>
+        </div>
+        <div class="form-group">
+          <label for="identificacion">Número de identificación</label>
+          <input id="identificacion" name="identificacion" type="text" class="form-control" value="{{ estudiante_editar.identificacion|default:'' }}" required>
+        </div>
+        <div class="grid-2" style="gap: 12px; margin-bottom: 14px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="grado">Grado</label>
+            <select id="grado" name="grado" class="form-control">
+              <option value="1" {% if estudiante_editar.grado == "1" %}selected{% endif %}>Grado 1</option>
+              <option value="2" {% if estudiante_editar.grado == "2" %}selected{% endif %}>Grado 2</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="grupo">Grupo</label>
+            <input id="grupo" name="grupo" type="text" class="form-control" value="{{ estudiante_editar.grupo|default:'' }}" placeholder="Ej. A">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary">
+            {% if estudiante_editar %}Guardar cambios{% else %}Guardar estudiante{% endif %}
+          </button>
+          {% if estudiante_editar %}
+            <a href="{% url 'estudiantes' %}" class="btn btn-secondary">Cancelar</a>
+          {% endif %}
+        </div>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Listado de estudiantes</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Identificación</th>
+              <th>Nombre completo</th>
+              <th>Grado / Grupo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for estudiante in estudiantes %}
+              <tr>
+                <td>{{ estudiante.identificacion }}</td>
+                <td>{{ estudiante.nombres }} {{ estudiante.apellidos }}</td>
+                <td>Grado {{ estudiante.grado }} - {{ estudiante.grupo }}</td>
+                <td>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <a href="{% url 'editar_estudiante' estudiante.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <form method="post" action="{% url 'eliminar_estudiante' estudiante.id %}" style="display: inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirm('¿Eliminar a {{ estudiante.nombres }} {{ estudiante.apellidos }}?');">
+                        Eliminar
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4">No hay estudiantes registrados.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+{% endblock %}
