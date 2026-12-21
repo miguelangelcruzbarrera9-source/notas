@@ -69,14 +69,23 @@ WSGI_APPLICATION = 'system.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 
+DATABASE_URL = (
+    os.environ.get('NOTAS_DATABASE_POSTGRES_URL')
+    or os.environ.get('NOTAS_DATABASE_DATABASE_URL')
+    or os.environ.get('POSTGRES_URL')
+    or os.environ.get('DATABASE_URL')
+)
+
+if not DATABASE_URL:
+    raise RuntimeError("No se encontró la variable de conexión de Neon")
+
 DATABASES = {
-    'default': dj_database_url.config(
-        env='NOTAS_DATABASE_POSTGRES_URL',
+    'default': dj_database_url.parse(
+        DATABASE_URL,
         conn_max_age=600,
         ssl_require=True
     )
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
