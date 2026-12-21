@@ -15,6 +15,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = [
     'notas-six-taupe.vercel.app',
+    'notas-qzbp-4wyjyjoq6-miguell3.vercel.app',
     'localhost',
     '127.0.0.1',
 ]
