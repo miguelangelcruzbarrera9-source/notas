@@ -13,7 +13,11 @@ SECRET_KEY = 'django-insecure-m0m+o(h&gvt24%)-=1-ktl_7(!2^c38^f86et3(q!_3-6z0nk#
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'notas-six-taupe.vercel.app',
+    'localhost',
+    '127.0.0.1',
+]
 
 
 # Application definition
