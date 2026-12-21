@@ -14,8 +14,7 @@ SECRET_KEY = 'django-insecure-m0m+o(h&gvt24%)-=1-ktl_7(!2^c38^f86et3(q!_3-6z0nk#
 DEBUG = True
 
 ALLOWED_HOSTS = [
-    'notas-six-taupe.vercel.app',
-    'notas-qzbp-4wyjyjoq6-miguell3.vercel.app',
+    '.vercel.app',
     'localhost',
     '127.0.0.1',
 ]
